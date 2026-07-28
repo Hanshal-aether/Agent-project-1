@@ -3,6 +3,7 @@ import { google } from '@ai-sdk/google';
 import { z } from 'zod';
 import { readFileSync, existsSync } from 'node:fs';
 import { getAirtableMcp, getProspectByDomain, createOutreach, normalizeDomain } from '../tools/airtable.ts';
+import { retrieveRelevantChunks } from '../rag/vectorStore.ts';
 
 const MODEL = google('gemini-2.0-flash');
 
@@ -33,11 +34,21 @@ export async function draftOutreach(companyNameOrDomain: string) {
 
     const preferences = existsSync(PREFS_PATH) ? readFileSync(PREFS_PATH, 'utf8') : '';
 
+    // RAG: pull the website chunks most relevant to the angle we're writing about,
+    // so the email can reference the company's own words instead of only news snippets.
+    const relevantChunks = await retrieveRelevantChunks(
+      domain,
+      (prospect.suggestedAngle as string) ?? (prospect.overview as string) ?? companyNameOrDomain,
+    );
+    const websiteContext = relevantChunks.length
+      ? `\n\nRelevant excerpts from the company's own website:\n${relevantChunks.map((c, i) => `[${i + 1}] ${c}`).join('\n\n')}`
+      : '\n\n(No indexed website content found for this company yet — research it first so this can be grounded.)';
+
     const { object } = await generateObject({
       model: MODEL,
       schema: OutreachSchema,
       system: outreachPrompt,
-      prompt: `Prospect record:\n${JSON.stringify(prospect, null, 2)}\n\nUser preferences:\n${preferences || '(none saved)'}`,
+      prompt: `Prospect record:\n${JSON.stringify(prospect, null, 2)}\n\nUser preferences:\n${preferences || '(none saved)'}${websiteContext}`,
     });
 
     await createOutreach(client, prospect.id as string, object);

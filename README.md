@@ -76,6 +76,54 @@ Claude Code will call `researchCompany` / `draftOutreach` directly.
 | Brain / LLM | Claude (Anthropic API, pay-per-token) | Google Gemini `gemini-2.0-flash` (free tier) |
 | Everything else | — | Same: Tavily search, Airtable MCP, Markdown memory, same prompts, same architecture |
 
+## RAG (semantic search over company websites)
+
+This project now grounds outreach in the prospect's actual website content, not just
+search snippets. It uses **Chroma**, a real vector database, running locally in your
+Codespace.
+
+### One-time setup
+
+Install the Chroma server (Python-based, separate from your Node dependencies):
+```bash
+pip install chromadb --break-system-packages
+```
+
+### Every time you work on the project
+
+Chroma needs to be **running in its own terminal** while you use the agent — it's a
+separate background server, not something `npm run research` starts for you.
+
+1. Open a **second terminal** in your Codespace (Terminal → Split Terminal, or a New
+   Terminal tab)
+2. In that second terminal, run:
+   ```bash
+   npm run chroma
+   ```
+   Leave it running — you'll see a Chroma banner and "Connect to Chroma at:
+   http://localhost:8000". That's your vector database now live.
+3. Go back to your **first terminal** and run your agent commands as normal
+   (`npm run research -- "Stripe"`, etc.) — they'll automatically talk to Chroma on
+   `localhost:8000`.
+
+### What happens now during research
+
+When you research a company, the Brain will also call `indexCompanyWebsite` — it fetches
+the company's homepage, splits it into chunks, embeds each chunk (via Gemini's free
+`gemini-embedding-001` model), and stores them in Chroma under a collection named after
+that company's domain.
+
+### What happens now during outreach
+
+Before drafting the email, `outreach.ts` retrieves the chunks most relevant to the
+research angle from Chroma and includes them in the prompt — so the email can reference
+real specifics from the company's own site, not just what search snippets said.
+
+### If you don't research a company before drafting outreach
+
+That's fine — outreach still works, it just won't have website context to draw from
+(you'll see a note about it in the prompt). Always research first for the best result.
+
 ## Swapping the model later
 
 Once you outgrow the free tier (or want higher quality), open `src/agent/research.ts`
@@ -101,6 +149,12 @@ src/
 ├── tools/
 │   ├── tavily.ts            # web search tool
 │   └── airtable.ts          # Airtable MCP connector + helpers
+├── rag/
+│   ├── fetchWebsite.ts       # fetches + strips a webpage to plain text
+│   ├── chunk.ts               # splits text into overlapping chunks
+│   ├── embed.ts                # calls Gemini's embedding model
+│   ├── vectorStore.ts          # Chroma client — index + retrieve
+│   └── tool.ts                  # the indexCompanyWebsite tool the Brain calls
 ├── memory/
 │   ├── preferences.ts       # 3 tools: list/add/removePreference
 │   └── preferences.md       # where preferences are stored

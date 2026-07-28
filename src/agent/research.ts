@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { searchWeb } from '../tools/tavily.ts';
 import { listPreferences, addPreference, removePreference } from '../memory/preferences.ts';
 import { getAirtableMcp, upsertProspect, normalizeDomain } from '../tools/airtable.ts';
+import { indexCompanyWebsite } from '../rag/tool.ts';
 
 // Free-tier model. Swap to 'gemini-2.5-flash' or similar for higher quality
 // once you're past the free quota. See README "Swapping the model" section.
@@ -30,7 +31,15 @@ export const ProspectSchema = z.object({
 });
 export type Prospect = z.infer<typeof ProspectSchema>;
 
-const brainPrompt = readFileSync(new URL('./prompts/brain.md', import.meta.url).pathname, 'utf8');
+const brainPrompt =
+  readFileSync(new URL('./prompts/brain.md', import.meta.url).pathname, 'utf8') +
+  `
+
+## Additional instruction: website indexing (RAG)
+After you've identified the company's official domain, call \`indexCompanyWebsite\` once
+with that domain and its homepage URL (e.g. https://stripe.com). This stores the site's
+own text in a vector database so outreach drafting can later ground itself in the
+company's own words, not just search snippets. Do this once per run, early on.`;
 
 export async function structureProspect(analysisText: string, companyName: string) {
   const { object } = await generateObject({
@@ -49,7 +58,7 @@ export async function researchCompany(userMessage: string) {
     model: MODEL,
     system: brainPrompt,
     prompt: userMessage,
-    tools: { searchWeb, listPreferences, addPreference, removePreference },
+    tools: { searchWeb, listPreferences, addPreference, removePreference, indexCompanyWebsite },
     stopWhen: stepCountIs(8),
   });
 
