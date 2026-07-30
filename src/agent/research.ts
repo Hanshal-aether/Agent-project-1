@@ -9,7 +9,7 @@ import { indexCompanyWebsite } from '../rag/tool.ts';
 
 // Free-tier model. Swap to 'gemini-2.5-flash' or similar for higher quality
 // once you're past the free quota. See README "Swapping the model" section.
-const MODEL = google('gemini-2.0-flash');
+const MODEL = google('gemini-3.5-flash-lite');
 
 export const ProspectSchema = z.object({
   companyName: z.string(),

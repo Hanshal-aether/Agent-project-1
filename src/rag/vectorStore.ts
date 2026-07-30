@@ -9,7 +9,7 @@ const CHROMA_PORT = process.env.CHROMA_PORT ? Number(process.env.CHROMA_PORT) : 
 
 const client = new ChromaClient({ host: CHROMA_HOST, port: CHROMA_PORT, ssl: false });
 
-function collectionNameFor(domain: string) {
+export function collectionNameFor(domain: string) {
   // Chroma collection names must be alphanumeric + underscores/hyphens only.
   return `company_${domain.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 }

@@ -124,6 +124,40 @@ real specifics from the company's own site, not just what search snippets said.
 That's fine — outreach still works, it just won't have website context to draw from
 (you'll see a note about it in the prompt). Always research first for the best result.
 
+## Tests
+
+5 test files, 17 assertions, covering simple to advanced cases — no extra dependency
+needed, uses Node's built-in test runner:
+```bash
+npm test
+```
+
+What's covered:
+- `normalizeDomain` — including a regression check for a real bug found during manual
+  testing (the AI inconsistently formatted a domain, creating duplicate vector DB entries)
+- `chunkText` — chunk boundaries and overlap correctness
+- `ProspectSchema` — rejects malformed AI output (bad score range, invalid enum, empty signals)
+- `htmlToText` — strips scripts/styles/comments, decodes entities, collapses whitespace
+- `collectionNameFor` — regression test proving the domain-normalization fix actually works
+
+## Dashboard UI
+
+A visual dashboard is included — a real webpage showing your researched prospects
+sorted by lead score, with a "heat gauge" per company, and a slide-over panel to view
+signals and drafted outreach (or trigger a new draft).
+
+Run it (in addition to your Chroma terminal from above):
+```bash
+npm run dashboard
+```
+Then open the forwarded port `3000` in your browser (Codespaces will show a popup, or
+check the **Ports** tab and click the globe icon next to port 3000).
+
+You now need **three terminals** running side by side while developing:
+1. `npm run chroma` — the vector database
+2. `npm run dashboard` — the web UI + API
+3. A free terminal for git commands, `npm install`, etc.
+
 ## Swapping the model later
 
 Once you outgrow the free tier (or want higher quality), open `src/agent/research.ts`

@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { getAirtableMcp, getProspectByDomain, createOutreach, normalizeDomain } from '../tools/airtable.ts';
 import { retrieveRelevantChunks } from '../rag/vectorStore.ts';
 
-const MODEL = google('gemini-2.0-flash');
+const MODEL = google('gemini-3.5-flash-lite');
 
 export const OutreachSchema = z.object({
   subjectLine: z.string().max(80),

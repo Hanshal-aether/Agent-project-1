@@ -7,7 +7,7 @@ import { z } from 'zod';
  * "about"/homepage pages. For heavier scraping needs, swap in a proper HTML
  * parser like `cheerio` later.
  */
-function htmlToText(html: string): string {
+export function htmlToText(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')

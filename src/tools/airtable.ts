@@ -88,6 +88,7 @@ function normalizeDomain(companyName: string): string {
   return companyName
     .toLowerCase()
     .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
     .replace(/\.[a-z]{2,}$/, '')
     .replace(/[^a-z0-9]/g, '');
 }
