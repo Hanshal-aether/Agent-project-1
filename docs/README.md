@@ -41,7 +41,7 @@ npm run research -- "Stripe"
 npm run dashboard
 ```
 
-Full setup (getting free API keys, running everything) is in **[docs/SETUP.md](docs/SETUP.md)**.
+Full setup (getting free API keys, running everything) is in **(docs/SETUP.md)**.
 
 ## Built with
 
