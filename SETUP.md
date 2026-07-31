@@ -1,4 +1,9 @@
-# AI Sales Prospecting Agent (free-tier build)
+# Setup & Technical Guide
+
+For the product pitch, see the main [README](../README.md). This doc covers everything
+technical: getting API keys, running the project, and how each piece works.
+
+## AI Sales Prospecting Agent (free-tier build)
 
 This is your LinkedIn Learning "Vibe Coding Your First AI Agent" project, built to run
 **entirely on free API tiers** instead of the paid Anthropic API the course video uses.
