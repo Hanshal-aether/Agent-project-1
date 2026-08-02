@@ -1,13 +1,21 @@
-import { ChromaClient } from 'chromadb';
+import { ChromaClient, CloudClient } from 'chromadb';
 import { chunkText } from './chunk.ts';
 import { embedBatch, embedOne } from './embed.ts';
 
-// Chroma server must be running separately — see README "Running Chroma" section.
-// Defaults to localhost:8000, matching `chroma run` with no extra flags.
-const CHROMA_HOST = process.env.CHROMA_HOST ?? 'localhost';
-const CHROMA_PORT = process.env.CHROMA_PORT ? Number(process.env.CHROMA_PORT) : 8000;
-
-const client = new ChromaClient({ host: CHROMA_HOST, port: CHROMA_PORT, ssl: false });
+// Two modes, chosen automatically:
+// - Local dev (Codespaces): `npm run chroma` running on localhost:8000
+// - Production: Chroma Cloud, once CHROMA_API_KEY is set as an env var
+const client = process.env.CHROMA_API_KEY
+  ? new CloudClient({
+      apiKey: process.env.CHROMA_API_KEY,
+      tenant: process.env.CHROMA_TENANT,
+      database: process.env.CHROMA_DATABASE,
+    })
+  : new ChromaClient({
+      host: process.env.CHROMA_HOST ?? 'localhost',
+      port: process.env.CHROMA_PORT ? Number(process.env.CHROMA_PORT) : 8000,
+      ssl: false,
+    });
 
 export function collectionNameFor(domain: string) {
   // Chroma collection names must be alphanumeric + underscores/hyphens only.

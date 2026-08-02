@@ -232,6 +232,7 @@
 <body>
 
 <header>
+  <button class="btn btn-ghost" id="logoutBtn" style="float:right;">Log out</button>
   <div class="eyebrow">Sales Prospecting Agent</div>
   <h1>Prospecting Desk</h1>
   <div class="research-bar">
@@ -431,6 +432,10 @@
     }
   });
 
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/logout', { method: 'POST' });
+  window.location.href = '/login.html';
+});
   loadProspects();
 </script>
 </body>

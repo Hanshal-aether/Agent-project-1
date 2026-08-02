@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prospecting Desk — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #14171c; --panel: #1b1f27; --border: #2a2f3a; --ink: #edeef0;
+    --ink-dim: #9aa1ad; --ink-faint: #5c6270; --hot: #e8574a; --focus: #7ea6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card { width: 100%; max-width: 360px; padding: 32px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; text-align: center;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px;
+    text-align: center; margin: 0 0 28px;
+  }
+  label { display: block; font-size: 13px; color: var(--ink-dim); margin-bottom: 6px; }
+  input {
+    width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--ink);
+    font-size: 14px; padding: 11px 14px; border-radius: 8px; margin-bottom: 16px;
+  }
+  input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  button {
+    width: 100%; background: var(--ink); color: var(--bg); border: none; font-weight: 600;
+    font-size: 14px; padding: 12px; border-radius: 8px; cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .error { color: var(--hot); font-size: 13px; margin-top: 12px; min-height: 16px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="eyebrow">Sales Prospecting Agent</div>
+  <h1>Sign in</h1>
+  <form id="loginForm">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" required />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+    <button type="submit" id="submitBtn">Sign in</button>
+    <div class="error" id="errorMsg"></div>
+  </form>
+</div>
+<script>
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const errorEl = document.getElementById('errorMsg');
+    btn.disabled = true;
+    errorEl.textContent = '';
+    try {
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('username').value,
+          password: document.getElementById('password').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login failed');
+      window.location.href = '/';
+    } catch (err) {
+      errorEl.textContent = err.message;
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

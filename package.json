@@ -16,11 +16,17 @@
     "@ai-sdk/mcp": "~0.0.18",
     "@types/express": "^4.17.25",
     "ai": "^5.0.0",
+    "bcryptjs": "^3.0.3",
     "chromadb": "^3.5.0",
     "express": "^4.22.2",
+    "express-rate-limit": "^8.6.1",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/express-session": "^1.19.0",
     "@types/node": "^22.5.0",
     "tsx": "^4.16.5",
     "typescript": "^5.5.4"
