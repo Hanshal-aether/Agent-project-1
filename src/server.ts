@@ -83,6 +83,7 @@ app.get('/api/prospects', async (_req, res) => {
     );
     res.json(data.records ?? []);
   } catch (err: any) {
+    console.error('GET /api/prospects failed:', err);
     res.status(500).json({ error: isProduction ? 'Failed to load prospects.' : err.message });
   }
 });
@@ -97,6 +98,7 @@ app.get('/api/outreach/:prospectId', async (req, res) => {
     );
     res.json(matches);
   } catch (err: any) {
+    console.error('GET /api/outreach failed:', err);
     res.status(500).json({ error: isProduction ? 'Failed to load outreach.' : err.message });
   }
 });
@@ -111,6 +113,7 @@ app.post('/api/research', aiLimiter, async (req, res) => {
     const { prospect } = await researchCompany(`Research ${company}`);
     res.json({ prospect });
   } catch (err: any) {
+    console.error('POST /api/research failed:', err);
     res.status(500).json({ error: isProduction ? 'Research failed. Please try again.' : err.message });
   }
 });
@@ -125,6 +128,7 @@ app.post('/api/draft-outreach', aiLimiter, async (req, res) => {
     const outreach = await draftOutreach(company);
     res.json({ outreach });
   } catch (err: any) {
+    console.error('POST /api/draft-outreach failed:', err);
     res.status(500).json({ error: isProduction ? 'Drafting failed. Please try again.' : err.message });
   }
 });
