@@ -392,7 +392,7 @@
       const res = await fetch('/api/draft-outreach', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ company: currentProspect.fields.companyName || currentProspect.fields.domain }),
+        body: JSON.stringify({ company: currentProspect.fields.domain || currentProspect.fields.companyName }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
